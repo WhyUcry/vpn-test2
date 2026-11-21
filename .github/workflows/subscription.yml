@@ -59,7 +59,7 @@ jobs:
           cp favicon.svg site/favicon.svg
           touch site/.nojekyll
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site
 
@@ -88,4 +88,4 @@ jobs:
 
       - id: deployment
         if: steps.pages.outputs.enabled == 'true'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
