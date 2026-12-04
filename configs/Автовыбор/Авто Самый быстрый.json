@@ -86,8 +86,7 @@
                     "show": false
                 },
                 "security": "reality",
-                "tcpSettings": {
-                }
+                "tcpSettings": {}
             },
             "tag": "cand-01-dsHxI6koKh"
         },
@@ -166,6 +165,12 @@
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
         "rules": [
+            {
+                "port": "53",
+                "network": "udp",
+                "balancerTag": "bal_price",
+                "type": "field"
+            },
             {
                 "balancerTag": "bal_price",
                 "domain": [

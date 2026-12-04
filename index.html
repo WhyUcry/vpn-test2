@@ -199,7 +199,7 @@
   <p class="paws-row" aria-hidden="true">🐾🐾🐾</p>
 </main><script>
 (function () {
-  // Основная подписка — sub.json с полными Xray-конфигами: именно так работают
+   // Основная подписка — sub.json с полными Xray-конфигами: именно так работают
   // каскады «Белые списки» (p1 → tier2 → tier3 через loopback).
   //
   // В JSON-массив нельзя вставить строку #profile-title (это сломает JSON),
@@ -209,6 +209,10 @@
   // profile-update-interval для JSON-подписки Happ не читает, поэтому
   // интервал обновлений задаётся вручную (подписка → Update interval).
   var SUB_PATH = 'output/sub.json';
+
+  // Адрес сервера бота (тот же, что PUBLIC_BASE_URL в .env бота).
+  // Если пустой — страница работает в «режиме для всех» (общая подписка).
+  var BOT_BASE = '';
 
   // Название подписки. Передаём Happ через фрагмент ссылки.
   // Если Happ показывает непонятное «название из ссылки» (URL-encoded) —
@@ -236,6 +240,56 @@
 
   addBtn.href = deep;
   urlEl.textContent = base;
+
+  // ── Персональная подписка по ?token= (выдана ботом после оплаты) ──
+  // Если токен есть и известен адрес бота, заменяем общую ссылку на
+  // персональную и показываем остаток дней. Иначе страница остаётся
+  // «для всех» и раздаёт output/sub.json с GitHub Pages.
+  var token = new URLSearchParams(location.search).get('token');
+
+  function usePersonal(jsonUrl, link) {
+    subUrl = jsonUrl + '#' + encodeURIComponent(TITLE);
+    deep = link;
+    addBtn.href = deep;
+    urlEl.textContent = jsonUrl;
+  }
+
+  if (token && BOT_BASE) {
+    var api = BOT_BASE.replace(/\/+$/, '');
+    addBtn.href = '#';
+
+    fetch(api + '/s/' + encodeURIComponent(token) + '/status')
+      .then(function (r) {
+        if (r.status === 404) { return { active: false, expires_at: null, _404: true }; }
+        return r.json();
+      })
+      .then(function (d) {
+        if (d.active) {
+          usePersonal(d.json_url || api + '/s/' + token + '?json=1',
+                      'happ://add/' + (d.json_url || api + '/s/' + token + '?json=1'));
+          status.innerHTML =
+            '✅ <b>Подписка активна</b> — осталось ' + d.days_left + ' дн.' +
+            ' (до ' + (d.expires_at || '—') + ').<br>' +
+            (d.hard_limit
+              ? 'По истечении сервер перестанет пускать трафик.'
+              : 'По истечении ссылка перестанет отдавать серверы.');
+        } else {
+          status.innerHTML =
+            '🚫 <b>Подписка не активна</b>' +
+            (d.expires_at ? ' (истекла ' + d.expires_at + ')' : '') +
+            '.<br>Продлить: <b>/buy</b> в Telegram-боте.';
+          addBtn.textContent = 'Подписка не активна';
+          urlEl.textContent = api + '/s/' + token;
+        }
+      })
+      .catch(function () {
+        // Статус не получить (нет CORS/сервер недоступен) — ссылку всё равно отдаём
+        var jsonUrl = api + '/s/' + encodeURIComponent(token) + '?json=1';
+        usePersonal(jsonUrl, 'happ://add/' + jsonUrl);
+        status.textContent = 'Персональная ссылка. Срок проверить не удалось.';
+      });
+  }
+  // ────────────────────────────────────────────────────────────
 
   function counterUrl(action) {
     return COUNTER_API + '/' + action + '/' + COUNTER_NS + '/' + COUNTER_KEY;

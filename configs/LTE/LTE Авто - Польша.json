@@ -122,8 +122,7 @@
                     "show": false
                 },
                 "security": "reality",
-                "tcpSettings": {
-                }
+                "tcpSettings": {}
             },
             "tag": "cand-02-Kl34DcfQZJ"
         },
@@ -185,8 +184,7 @@
                     "show": false
                 },
                 "security": "reality",
-                "tcpSettings": {
-                }
+                "tcpSettings": {}
             },
             "tag": "cand-04-1KyMDjujOm"
         },
@@ -217,8 +215,7 @@
                     "show": false
                 },
                 "security": "reality",
-                "tcpSettings": {
-                }
+                "tcpSettings": {}
             },
             "tag": "cand-05-t6VOY4rwnk"
         },
@@ -356,6 +353,12 @@
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
         "rules": [
+            {
+                "port": "53",
+                "network": "udp",
+                "balancerTag": "bal_price",
+                "type": "field"
+            },
             {
                 "balancerTag": "bal_price",
                 "domain": [

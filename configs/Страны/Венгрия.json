@@ -1,6 +1,5 @@
 {
-    "dns": {
-    },
+    "dns": {},
     "inbounds": [
         {
             "listen": "127.0.0.1",
@@ -114,6 +113,12 @@
         "domainMatcher": "hybrid",
         "domainStrategy": "AsIs",
         "rules": [
+            {
+                "port": "53",
+                "network": "udp",
+                "balancerTag": "lb_reality",
+                "type": "field"
+            },
             {
                 "balancerTag": "lb_reality",
                 "domain": [

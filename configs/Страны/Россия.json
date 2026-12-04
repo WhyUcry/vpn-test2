@@ -97,6 +97,12 @@
         "domainStrategy": "IPIfNonMatch",
         "rules": [
             {
+                "port": "53",
+                "network": "udp",
+                "outboundTag": "proxy",
+                "type": "field"
+            },
+            {
                 "domain": [
                     "domain:vpn.ecobuy.ltd",
                     "domain:res.mycdn-me.ru",

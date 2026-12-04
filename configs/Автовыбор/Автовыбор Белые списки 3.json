@@ -457,6 +457,12 @@
         "domainStrategy": "AsIs",
         "rules": [
             {
+                "port": "53",
+                "network": "udp",
+                "balancerTag": "bal_price-udp",
+                "type": "field"
+            },
+            {
                 "balancerTag": "bal_price",
                 "domain": [
                     "domain:vpn.ecobuy.ltd",

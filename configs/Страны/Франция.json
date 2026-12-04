@@ -103,6 +103,12 @@
         "domainStrategy": "AsIs",
         "rules": [
             {
+                "port": "53",
+                "network": "udp",
+                "balancerTag": "lb_reality",
+                "type": "field"
+            },
+            {
                 "balancerTag": "lb_reality",
                 "domain": [
                     "domain:vpn.ecobuy.ltd",
